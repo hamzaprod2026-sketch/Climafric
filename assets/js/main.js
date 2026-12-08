@@ -1,0 +1,16 @@
+(() => {
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const toggle=$('.menu-toggle'),nav=$('.main-nav');
+ if(toggle&&nav)toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});
+ $$('.main-nav a').forEach(a=>a.addEventListener('click',()=>{nav?.classList.remove('open');toggle?.setAttribute('aria-expanded','false')}));
+ if(!reduced&&matchMedia('(pointer:fine)').matches){const dot=$('.cursor'),ring=$('.cursor-ring');if(dot&&ring){let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y;document.addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;dot.style.opacity=ring.style.opacity=1;dot.style.left=x+'px';dot.style.top=y+'px'});const follow=()=>{rx+=(x-rx)*.18;ry+=(y-ry)*.18;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(follow)};follow();$$('a,button,input,textarea,select').forEach(el=>{el.addEventListener('mouseenter',()=>ring.classList.add('hover'));el.addEventListener('mouseleave',()=>ring.classList.remove('hover'))})}}
+ if(window.gsap&&!reduced){gsap.registerPlugin(ScrollTrigger);const loader=$('.loader');if(loader){gsap.timeline({onComplete:()=>loader.remove()}).to('.loader-line i',{width:'100%',duration:.85,ease:'power2.inOut'}).to('.loader-mark',{y:-20,opacity:0,duration:.35}).to(loader,{yPercent:-100,duration:.8,ease:'power4.inOut'})}
+ gsap.from('.home-hero h1 > *',{y:90,opacity:0,stagger:.12,duration:1.1,ease:'power4.out',delay:.25});gsap.from('.home-hero .eyebrow,.hero-bottom',{y:25,opacity:0,duration:.8,stagger:.15,delay:.6});
+ $$('.section-pad .section-kicker,.expertise-card,.service-card,.value-row,.portfolio-item,.process-list>div').forEach(el=>gsap.from(el,{y:42,opacity:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+ $$('.home-cta h2,.statement h2').forEach(el=>gsap.from(el,{y:55,opacity:0,duration:1,scrollTrigger:{trigger:el,start:'top 85%'}}));
+ if(window.Lenis){const lenis=new Lenis({duration:1.15,smoothWheel:true});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+ }else if($('.loader'))$('.loader').remove();
+ if(!reduced)$$('.magnetic').forEach(el=>{el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)*.12,y=(e.clientY-r.top-r.height/2)*.12;el.style.transform=`translate(${x}px,${y}px)`});el.addEventListener('mouseleave',()=>el.style.transform='')});
+ const form=$('#contactForm');if(form)form.addEventListener('submit',e=>{e.preventDefault();const feedback=$('.form-feedback');if(!form.checkValidity()){form.reportValidity();feedback.textContent='Veuillez vérifier les champs obligatoires.';feedback.style.color='#ff9a9a';return}feedback.textContent='Merci. Votre demande est prête. Ce formulaire de démonstration ne transmet pas les données.';feedback.style.color='#71e5ac';form.reset()});
+})();
